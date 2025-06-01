@@ -151,7 +151,7 @@ make KCONFIG_CONFIG=main.mcu -j2
 3. Flash the mainboard via CAN. _Make sure you use your mainboard UUID below_.
 ```
 cd ~/klipper
-make KCONFIG_CONFIG=toolboard.mcu FLASH_DEVICE=0d1445047cdd flash
+make KCONFIG_CONFIG=main.mcu FLASH_DEVICE=0d1445047cdd flash
 ```
 > If this doesn't work, try using `flash_can.py` directly, just like for the extruder above.
 

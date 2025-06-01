@@ -4,7 +4,7 @@ Before starting, skip down to Troubleshooting and read the instructions on how t
 
 > ⚠️⚠️⚠️⚠️ NOTE: Right now, this is _not_ for beginners or those not very familiar with Klipper.
 >
-> ⚠️⚠️⚠️⚠️ You will have to figure out a lot of configuration yourself. You will need to troubleshoot installation, CANBUS, and other issues yourself. You may end up with a non-working printer. You may need to connect wires to your printer to re-flash with the STM32 tools.
+> ⚠️⚠️⚠️⚠️ You will have to figure out a lot of configuration yourself. You will need to troubleshoot installation, CANBUS, and other issues yourself. You may end up with a non-working printer. You will need to figure out your own configuration and macros. You may need to connect wires to your printer to re-flash with the STM32 tools.
 >
 > ⚠️⚠️⚠️⚠️ _DO NOT DO THIS UNLESS YOU ARE COMFORTABLE TROUBLESHOOTING ISSUES YOURSELF._ Once the issues have been worked out, a final set of instructions will be available that should be usable with few issues, but that time is not now.
 

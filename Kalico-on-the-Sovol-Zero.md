@@ -166,6 +166,22 @@ sudo service klipper start
 
 # Updating your configuration
 
+More detail TODO, but essentially:
+
+1. Update the `canbus_uuid`s for the mcu and extruder_mcu
+2. Change the `probe_eddy_current` section to be `probe_eddy_ng`. Delete the `z_offset` and `vir_contact_speed` options.
+3. Delete the `probe_eddy_current` section in the saved variables at the end of `printer.cfg`.
+3. Delete the `z_offset_calibration` section.
+4. In `bed_mesh`, delete the `scan_overshoot` option (Kalico does not yet have full rapid-scan bed mesh with all the options)
+5. Optionally: for `tmc5160 stepper_x` and `tmc5160 stepper_y`, add `home_current: 1.5` to take advantage of a kalico feature that uses a lower stepper current for homing.
+6. Start the printer up
+7. Home XY `G28 X Y`
+8. Move the toolhead to 75,75
+9. Run eddy-ng setup `PROBE_EDDY_NG_SETUP`
+10. `SAVE_CONFIG`
+
+And you should be back in business. Note that you will also need to do a bunch of macro updates, including adding eddy-ng `TAP`, deleting all the `Z_OFFSET_CALIBRATION` junk. My configs are in this repo, but they are not fully tested.
+
 # Troubleshooting
 
 ## Restoring back to Sovol stock Klipper

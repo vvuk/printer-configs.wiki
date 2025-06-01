@@ -2,6 +2,12 @@ A quick guide about how to install stock Kalico on the [Sovol Zero](https://www.
 
 Before starting, skip down to Troubleshooting and read the instructions on how to restore the stock firmware, and make sure you are comfortable doing those steps in case of failure.
 
+> ⚠️⚠️⚠️⚠️ NOTE: Right now, this is _not_ for beginners or those not very familiar with Klipper.
+>
+> ⚠️⚠️⚠️⚠️ You will have to figure out a lot of configuration yourself. You will need to troubleshoot installation, CANBUS, and other issues yourself. You may end up with a non-working printer. You may need to connect wires to your printer to re-flash with the STM32 tools.
+>
+> ⚠️⚠️⚠️⚠️ _DO NOT DO THIS UNLESS YOU ARE COMFORTABLE TROUBLESHOOTING ISSUES YOURSELF._ Once the issues have been worked out, a final set of instructions will be available that should be usable with few issues, but that time is not now.
+
 # Hardware overview
 
 ## Mainboard

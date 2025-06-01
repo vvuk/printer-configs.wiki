@@ -156,11 +156,11 @@ make KCONFIG_CONFIG=main.mcu -j2
 cd ~/klipper
 ~/klippy-env/bin/python3 lib/canboot/flash_can.py -i can0 -u 0d1445047cdd -f out/klipper.bin 
 ```
-> In this case, the bootloader works over USB, so this command should (pretty much) always succeed. If it doesn't, but the board has rebooted into the bootloader (no CAN bus or devices are visible), try flashing via USB directly:
+> In this case, the bootloader works over USB, so this command should (pretty much) always succeed. If it doesn't, but the board has rebooted into the bootloader (no CAN bus or devices are visible, you may get errors about "No such device" and "Unable to bind socket to can0"), try flashing via USB directly:
 > ```
 > ls /dev/serial/by-id
-> # take note of the file in there, it should have CanBoot or Katapult in the name
-> make KCONFIG_CONFIG=main.mcu FLASH_DEVICE=/dev/serial/by-id/THE_NAME flash
+> # take note of the file in there, it should have katapult or canboot in the name
+> make KCONFIG_CONFIG=main.mcu FLASH_DEVICE=/dev/serial/by-id/THE_SERIAL_DEVICE_NAME flash
 > ```
 
 ## Starting Kalico
@@ -210,7 +210,7 @@ You'll need both your toolboard and your mainboard UUID (new, if you've flashed 
 2. Flash the original toolboard firmware; two-step process because the UUID changes in between:
 ```
 ~/klippy-env/bin/python ~/printer_data/build/flash_can.py -i can0 -u YOUR_EXTRUDER_TOOLBOARD_UUID -r
-# this will reboot the toolhead into the bootloader. Run a query again and you should see a device as "Katapult":
+# this will reboot the toolhead into the bootloader. Run a query again and you should see a device as "CanBoot/Katapult":
 ~/klippy-env/bin/python ~/klipper/scripts/canbus_query.py can0
 # take that UUID and put it into the below command
 ~/klippy-env/bin/python ~/printer_data/build/flash_can.py -i can0 -u ORIGINAL_EXTRUDER_TOOLBOARD_UUID -f ~/printer_data/build/extruder_mcu_klipper.bin

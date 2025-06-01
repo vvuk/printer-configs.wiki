@@ -156,7 +156,7 @@ make KCONFIG_CONFIG=main.mcu -j2
 cd ~/klipper
 ~/klippy-env/bin/python3 lib/canboot/flash_can.py -i can0 -u 0d1445047cdd -f out/klipper.bin 
 ```
-> In this case, the bootloader works over USB, so this command should (pretty much) always succeed. If it doesn't, but the board has rebooted into the bootloader (no CAN bus or devices are visible, you may get errors about "No such device" and "Unable to bind socket to can0"), try flashing via USB directly:
+> For the mainboard the bootloader works over USB, so this command should (pretty much) always succeed. If it doesn't, check if the board has rebooted into the bootloader with `ls /dev/serial/by-id` and seeing if you have any "katapult" files listed there. (You'll probably also errors get errors about "No such device" and "Unable to bind socket to can0" if you run flash_can.) Then try flashing via USB directly:
 > ```
 > ls /dev/serial/by-id
 > # take note of the file in there, it should have katapult or canboot in the name

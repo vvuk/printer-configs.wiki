@@ -96,6 +96,7 @@ Make sure that the settings match the toolboard settings described at the top. E
 2. Build the toolboard firmware:
 ```
 cd ~/klipper
+make KCONFIG_CONFIG=toolboard.mcu clean
 make KCONFIG_CONFIG=toolboard.mcu -j2
 ```
 3. Query the CAN bus to make sure you can see both devices:
@@ -111,12 +112,13 @@ Total 2 uuids found
 4. Flash the toolboard via CAN. _Make sure you use your toolboard (extruder) UUID below_.
 ```
 cd ~/klipper
-make KCONFIG_CONFIG=toolboard.mcu FLASH_DEVICE=61755fe321ac flash
+~/klippy-env/bin/python3 lib/canboot/flash_can.py -i can0 -u 61755fe321ac -f out/klipper.bin 
 ```
-> If this doesn't work, try running `flash_can` directly:
-> ```
-> ~/klippy-env/bin/python3 lib/canboot/flash_can.py -i can0 -u 61755fe321ac -f out/klipper.bin 
-> ```
+This will reset the toolboard into the bootloader and will print some CAN devices IDs. One of them will be "CanBoot" or "Katapult". The command will overall fail, but run it again with that "CanBoot/Katapult" UUID:
+```
+~/klippy-env/bin/python3 lib/canboot/flash_can.py -i can0 -u THE_CANBOOT_UUID -f out/klipper.bin 
+```
+
 > If that _still_ doesn't work (which is what happened to me), I had to flash immediately after a power cycle. But you have to disable the Klipper service from starting in order to do so:
 > ```
 > sudo systemctl disable klipper
@@ -146,14 +148,20 @@ Make sure that the settings match the main settings described at the top. (You d
 2. Build the mainboard firmware:
 ```
 cd ~/klipper
+make KCONFIG_CONFIG=main.mcu clean
 make KCONFIG_CONFIG=main.mcu -j2
 ```
 3. Flash the mainboard via CAN. _Make sure you use your mainboard UUID below_.
 ```
 cd ~/klipper
-make KCONFIG_CONFIG=main.mcu FLASH_DEVICE=0d1445047cdd flash
+~/klippy-env/bin/python3 lib/canboot/flash_can.py -i can0 -u 0d1445047cdd -f out/klipper.bin 
 ```
-> If this doesn't work, try using `flash_can.py` directly, just like for the extruder above.
+> In this case, the bootloader works over USB, so this command should (pretty much) always succeed. If it doesn't, but the board has rebooted into the bootloader (no CAN bus or devices are visible), try flashing via USB directly:
+> ```
+> ls /dev/serial/by-id
+> # take note of the file in there, it should have CanBoot or Katapult in the name
+> make KCONFIG_CONFIG=main.mcu FLASH_DEVICE=/dev/serial/by-id/THE_NAME flash
+> ```
 
 ## Starting Kalico
 

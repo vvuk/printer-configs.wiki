@@ -1,8 +1,10 @@
 A quick guide about how to install stock Kalico on the [Sovol Zero](https://www.sovol3d.com/products/sovol-zero-3d-printer) and [eddy-ng](https://github.com/vvuk/eddy-ng). With this combination, no functionality is lost.
 
-## Hardware overview
+Before starting, skip down to Troubleshooting and read the instructions on how to restore the stock firmware, and make sure you are comfortable doing those steps in case of failure.
 
-### Mainboard
+# Hardware overview
+
+## Mainboard
 
 * MCU: `stm32h750` MCU
 * connected via (internal) USB to the integrated CB1; uses the Klipper USB-CAN bridge mode to act as a CAN bridge
@@ -16,7 +18,7 @@ A quick guide about how to install stock Kalico on the [Sovol Zero](https://www.
   * GPIO pins to set at micro-controller startup: `!PE11,!PB0`
     * These are the aux and exhaust fans. If this isn't set, both of these will come on full blast at boot until Kalico takes control of the board
 
-### Toolboard
+## Toolboard
 
 * MCU: `stm32f103`
 * connected via CAN
@@ -35,11 +37,11 @@ There are a few changes Sovol has made that are not yet in upstream Kalico/Klipp
 1. Katapult on H750; 128kb bootloader offset option for H750
 2. More robust I2C error handling on stm32f103
 
-## Kalico Installation
+# Kalico Installation
 
 For now, a specific branch of Kalico is required that includes the above changes. These instructions will move the stock Klipper installation out of the way and will set up Kalico in its place. You'll be able to swap back and forth (but you will need to flash both boards to do so).
 
-### Cloning and environment setup
+## Cloning and environment setup
 
 1. Start by ssh'ing to your printer.
 2. Stop the klipper service:
@@ -69,7 +71,7 @@ cd eddy-ng
 ./install.sh
 ```
 
-### Building firmware
+## Building firmware
 
 The branch includes `toolboard.mcu` and `main.mcu` configured for the Zero already. Before starting, figure out and save your stock toolboard and mainboard CANBUS UUIDs. Look in `~/printer_data/config/printer.cfg` for the two `mcu` entries:
 
@@ -82,6 +84,8 @@ canbus_uuid: 61755fe321ac
 ```
 
 The first one is your mainboard ID, the second is your extruder. (Note: it's likely they will be identical to these numbers as Sovol seems to force these. These numbers _will change_ once you flash new firmware, so be aware.)
+
+### Build and flash the toolboard firmware
 
 1. Configure the toolboard firmware:
 ```
@@ -98,13 +102,12 @@ make KCONFIG_CONFIG=toolboard.mcu -j2
 ```
 ~/klippy-env/bin/python3 ~/klipper/scripts/canbus_query.py
 ```
-the output should look similar to:
+the output should look similar to the following and the two UUIDs should match the ones in the config file:
 ```
 [can0] Found canbus_uuid=0d1445047cdd, Application: Klipper, Assigned: 04
 [can0] Found canbus_uuid=61755fe321ac, Application: Klipper, Assigned: 05
 Total 2 uuids found
 ```
-and the two UUIDs should match the ones in the config file.
 4. Flash the toolboard via CAN. _Make sure you use your toolboard (extruder) UUID below_.
 ```
 cd ~/klipper
@@ -112,8 +115,94 @@ make KCONFIG_CONFIG=toolboard.mcu FLASH_DEVICE=61755fe321ac flash
 ```
 > If this doesn't work, try running `flash_can` directly:
 > ```
-> abc
+> ~/klippy-env/bin/python3 lib/canboot/flash_can.py -i can0 -u 61755fe321ac -f out/klipper.bin 
 > ```
+> If that _still_ doesn't work (which is what happened to me), I had to flash immediately after a power cycle. But you have to disable the Klipper service from starting in order to do so:
+> ```
+> sudo systemctl disable klipper
+> sync
+> /* power cycle your printer at this point, and ssh back in */
+> cd ~/klipper
+> /* run the flash_can command above again */
+> /* once things are flashed, re-enable the klipper service: */
+> sudo systemctl enable klipper
+> ```
+> If that _still_ doesn't work, try again a few more times. Also run `~/klippy-env/bin/python3 lib/canboot/flash_can.py -i can0 -q` and see what shows up, and finally ask on Discord for help.
+5. Run `canbus_query.py` again. You should see a new device (that should have the name `Kalico`, but also might be unclaimed). *_Remember the new UUID, i.e. the one that's not the same as the last time you ran query (the other one will still be the same mainboard UUID_*
+```
+~/klippy-env/bin/python3 ~/klipper/scripts/canbus_query.py
+```
 
+### Build and flash the mainboard firmware
 
-~/klippy-env/bin/python3 scripts/
+The process is similar to the toolboard, but the flashing is more reliable because it happens over USB.
+
+1. Configure the mainboard firmware:
+```
+cd ~/klipper
+make KCONFIG_CONFIG=main.mcu menuconfig
+```
+Make sure that the settings match the main settings described at the top. (You do not need `eddy-ng` on the mainboard.)
+2. Build the mainboard firmware:
+```
+cd ~/klipper
+make KCONFIG_CONFIG=main.mcu -j2
+```
+3. Flash the mainboard via CAN. _Make sure you use your mainboard UUID below_.
+```
+cd ~/klipper
+make KCONFIG_CONFIG=toolboard.mcu FLASH_DEVICE=0d1445047cdd flash
+```
+> If this doesn't work, try using `flash_can.py` directly, just like for the extruder above.
+
+## Starting Kalico
+
+At this point you should be able to start Kalico, though it will error out due to configuration changes that need to be applied. It's good to check that you get to that point.
+1. Re-start the klipper service (or reboot):
+```
+sudo service klipper start
+```
+2. Open the Mainsail UI, you should see configuration errors.
+
+# Updating your configuration
+
+# Troubleshooting
+
+## Restoring back to Sovol stock Klipper
+
+Sovol's latest update includes a copy of the extruder firmware, but not the mainboard firmware. A copy of the both the extruder and mainboard firmware (dumped from my printer) is available at (TODO, sorry, ask on Discord if you need these).
+
+Note: for the toolboard, after flashing Kalico, the CANBUS UUID will change. However, when the toolboard is reset to the Katapult bootloader, _the UUID will go back to the original one_. (We don't replace Katapult in these instructions.) You'll need to run `flash_can` twice.
+
+You'll need both your toolboard and your mainboard UUID (new, if you've flashed before).
+
+### Restore the extruder toolboard firmware
+
+1. Run `canbus_query` to find UUIDs that are visible (note: these instructions use a sovol-provided `flash_can.py` in `~/printer_data/build`, which is newer and has features we need; after the latest firmware update, there is also a copy of the extruder firmware in here):
+```
+~/klippy-env/bin/python ~/klipper/scripts/canbus_query.py can0
+<examine IDs>
+```
+2. Flash the original toolboard firmware; two-step process because the UUID changes in between:
+```
+~/klippy-env/bin/python ~/printer_data/build/flash_can.py -i can0 -u YOUR_EXTRUDER_TOOLBOARD_UUID -r
+# this will reboot the toolhead into the bootloader. Run a query again and you should see a device as "Katapult":
+~/klippy-env/bin/python ~/klipper/scripts/canbus_query.py can0
+# take that UUID and put it into the below command
+~/klippy-env/bin/python ~/printer_data/build/flash_can.py -i can0 -u ORIGINAL_EXTRUDER_TOOLBOARD_UUID -f ~/printer_data/build/extruder_mcu_klipper.bin
+# this should succeed
+```
+
+### Restore the mainboard 
+
+You'll need a copy of the `mainboard.bin`
+
+```
+~/klippy-env/bin/python ~/printer_data/build/flash_can.py -i can0 -u MAINBOARD_UUID -f PATH_TO_YOUR/mainboard.bin
+```
+
+This should reboot into the (USB) bootloader and do the flash; no UUID dance should be required.
+
+### If things get bricked enough that you can't get into the bootloader
+
+You'll need to use a ST-LINK and flash using the STM32 tools.

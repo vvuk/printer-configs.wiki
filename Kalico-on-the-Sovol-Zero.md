@@ -130,7 +130,7 @@ This will reset the toolboard into the bootloader and will print some CAN device
 > sudo systemctl enable klipper
 > ```
 > If that _still_ doesn't work, try again a few more times. Also run `~/klippy-env/bin/python3 lib/canboot/flash_can.py -i can0 -q` and see what shows up, and finally ask on Discord for help.
-5. Run `canbus_query.py` again. You should see a new device (that should have the name `Kalico`, but also might be unclaimed). *_Remember the new UUID, i.e. the one that's not the same as the last time you ran query (the other one will still be the same mainboard UUID._* This is your new toolboard UUID and you'll need it when configuring Kalico.
+5. Run `canbus_query.py` again. You should see a new device (that should have the name `Kalico`, but also might be unclaimed). *_Remember the new UUID, i.e. the one that's not the same as the last time you ran query (the other one will still be the same mainboard UUID)._* This is your new toolboard UUID and you'll need it when configuring Kalico.
 ```
 ~/klippy-env/bin/python3 ~/klipper/scripts/canbus_query.py
 ```

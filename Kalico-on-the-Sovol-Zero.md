@@ -206,3 +206,15 @@ This should reboot into the (USB) bootloader and do the flash; no UUID dance sho
 ### If things get bricked enough that you can't get into the bootloader
 
 You'll need to use a ST-LINK and flash using the STM32 tools.
+
+### Finally restore the old environment and klipper
+
+```
+sudo service klipper stop
+mkdir new-kalico
+mv klipper klippy-env new-kalico
+mv orig-klipper/* .
+sudo service klipper start
+```
+
+Don't forget to restore your config as well.

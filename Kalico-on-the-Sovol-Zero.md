@@ -180,6 +180,8 @@ sudo service klipper start
 
 # Updating your configuration
 
+You can look at [my working config here](https://github.com/vvuk/printer-configs/blob/main/crankyfrank/). The most relevant stuff is in `printer.cfg` (e.g. eddy-ng config, fixed bed_mesh, delete z_offset_calibration), everything else is mostly copied from Sovol's config. I have some different TMC configurations in `hw-steppers.cfg`, but Sovol's stock configuration should work. If you get errors about missing sense resistor values, Kalico requires this to be explicitly specified. The default in Klipper if not specified is 0.110, so if it's not specified somewhere add that as `sense_resistor: 0.110`.
+
 More detail TODO, but essentially:
 
 1. Update the `canbus_uuid`s for the mcu and extruder_mcu

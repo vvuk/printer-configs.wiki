@@ -26,6 +26,7 @@ Before starting, skip down to Troubleshooting and read the instructions on how t
 
 ## Toolboard
 
+* NOTE: you will need the i2c patch from my branch below if you intend to use the eddy current sensor on the toolboard
 * MCU: `stm32f103`
 * connected via CAN
 * comes with Katapult pre-installed
